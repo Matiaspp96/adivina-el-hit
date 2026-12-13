@@ -99,44 +99,25 @@ tr.me td{background:rgba(255,46,126,.18)}
 .song.hid .s,.song.hid .a{filter:blur(9px)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:grid;place-items:center;z-index:30;padding:20px}
 .modal .card{max-width:420px;width:100%}
+.sets{display:grid;gap:8px;margin-bottom:14px}.setb{display:grid;gap:2px;text-align:start;padding:12px 14px;background:#24163a;border:2px solid var(--line);border-radius:14px}.setb span{font-size:14px;color:var(--mute)}.setb.on{border-color:var(--yel);background:#2e1d48}
 #fx{position:fixed;inset:0;pointer-events:none;z-index:40}
 .sync{font-size:12px;color:var(--mute);text-align:center;margin-top:18px}
 </style>
 <canvas id="fx"></canvas>
 <div class="wrap" id="app">
   <div class="logo">ADIVINÁ<small>EL HIT</small></div>
-  <p class="tag">Cargando el juego…</p>
+  <p class="tag">Conectando con la sala…</p>
 </div>
 <div id="modal"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
 <script>
 {
 const SB_URL='https://lakgjihcgytjsqcfrjie.supabase.co',SB_KEY='sb_publishable_ORhjl8vRWvMabAWIKwmr1w_QSorTb9F';
-const Q=[
-{c:"Rock internacional",t:"banda",o:["Led Zeppelin","Queen","Pink Floyd","The Rolling Stones"]},
-{c:"Rock internacional",t:"titulo",o:["Stairway to Heaven","Dream On","Hotel California","Sultans of Swing"]},
-{c:"Disco",t:"artista",o:["Donna Summer","Diana Ross","Tina Turner","Gloria Gaynor"]},
-{c:"Música de los 80",t:"titulo",o:["Take On Me","Sweet Dreams (Are Made of This)","Girls Just Want to Have Fun","Don't You (Forget About Me)"]},
-{c:"Rock nacional argentino",t:"artista",o:["Luis Alberto Spinetta","Fito Páez","Charly García","Andrés Calamaro"]},
-{c:"Pop latino",t:"artista",o:["Ricky Martin","Alejandro Sanz","Enrique Iglesias","Luis Miguel"]},
-{c:"Música de películas",t:"banda",o:["Journey","Toto","Foreigner","Survivor"]},
-{c:"Pop internacional",t:"artista",o:["Cyndi Lauper","Whitney Houston","Madonna","Janet Jackson"]},
-{c:"Hits de los 2000",t:"banda",o:["Coldplay","The Killers","Franz Ferdinand","Kings of Leon"]},
-{c:"Reggaetón y música urbana",t:"artista",o:["Don Omar","Tego Calderón","Daddy Yankee","Wisin"]},
-{c:"Disco",t:"banda",o:["ABBA","Bee Gees","Boney M.","Village People"]},
-{c:"Música de los 90",t:"titulo",o:["Creep","Zombie","Losing My Religion","Wonderwall"]},
-{c:"Rock nacional argentino",t:"banda",o:["Soda Stereo","Los Enanitos Verdes","Virus","Los Fabulosos Cadillacs"]},
-{c:"Pop latino",t:"titulo",o:["Vivir mi vida","Danza Kuduro","Bailando","La gozadera"]},
-{c:"Música de los 80",t:"banda",o:["Def Leppard","Europe","Guns N' Roses","Bon Jovi"]},
-{c:"Música de películas",t:"titulo",o:["I Will Always Love You","My Heart Will Go On","Because You Loved Me","Un-Break My Heart"]},
-{c:"Música de los 90",t:"artista",o:["Christina Aguilera","Mandy Moore","Britney Spears","Jessica Simpson"]},
-{c:"Reggaetón y música urbana",t:"titulo",o:["Mi Gente","Despacito","Taki Taki","Felices los 4"]},
-{c:"Hits de los 2000",t:"artista",o:["Beyoncé","Rihanna","Alicia Keys","Shakira"]},
-{c:"Pop internacional",t:"titulo",o:["Anti-Hero","As It Was","Levitating","Flowers"]}
-];
-const ASK={artista:"¿Quién canta este tema?",titulo:"¿Cómo se llama esta canción?",banda:"¿Qué banda toca este tema?"};
-const TL={artista:"Cantante / artista",titulo:"Título de la canción",banda:"Banda"};
-const N=Q.length,DUR=20000,ONLINE=70000,LET="ABCD";
+const SETS={"mix": {"name": "Mix de todas las épocas", "desc": "Rock, pop, disco, latino y películas, de los 70 a hoy", "Q": [{"c": "Rock internacional", "t": "banda", "o": ["Led Zeppelin", "Queen", "Pink Floyd", "The Rolling Stones"]}, {"c": "Rock internacional", "t": "titulo", "o": ["Stairway to Heaven", "Dream On", "Hotel California", "Sultans of Swing"]}, {"c": "Disco", "t": "artista", "o": ["Donna Summer", "Diana Ross", "Tina Turner", "Gloria Gaynor"]}, {"c": "Música de los 80", "t": "titulo", "o": ["Take On Me", "Sweet Dreams (Are Made of This)", "Girls Just Want to Have Fun", "Don't You (Forget About Me)"]}, {"c": "Rock nacional argentino", "t": "artista", "o": ["Luis Alberto Spinetta", "Fito Páez", "Charly García", "Andrés Calamaro"]}, {"c": "Pop latino", "t": "artista", "o": ["Ricky Martin", "Alejandro Sanz", "Enrique Iglesias", "Luis Miguel"]}, {"c": "Música de películas", "t": "banda", "o": ["Journey", "Toto", "Foreigner", "Survivor"]}, {"c": "Pop internacional", "t": "artista", "o": ["Cyndi Lauper", "Whitney Houston", "Madonna", "Janet Jackson"]}, {"c": "Hits de los 2000", "t": "banda", "o": ["Coldplay", "The Killers", "Franz Ferdinand", "Kings of Leon"]}, {"c": "Reggaetón y música urbana", "t": "artista", "o": ["Don Omar", "Tego Calderón", "Daddy Yankee", "Wisin"]}, {"c": "Disco", "t": "banda", "o": ["ABBA", "Bee Gees", "Boney M.", "Village People"]}, {"c": "Música de los 90", "t": "titulo", "o": ["Creep", "Zombie", "Losing My Religion", "Wonderwall"]}, {"c": "Rock nacional argentino", "t": "banda", "o": ["Soda Stereo", "Los Enanitos Verdes", "Virus", "Los Fabulosos Cadillacs"]}, {"c": "Pop latino", "t": "titulo", "o": ["Vivir mi vida", "Danza Kuduro", "Bailando", "La gozadera"]}, {"c": "Música de los 80", "t": "banda", "o": ["Def Leppard", "Europe", "Guns N' Roses", "Bon Jovi"]}, {"c": "Música de películas", "t": "titulo", "o": ["I Will Always Love You", "My Heart Will Go On", "Because You Loved Me", "Un-Break My Heart"]}, {"c": "Música de los 90", "t": "artista", "o": ["Christina Aguilera", "Mandy Moore", "Britney Spears", "Jessica Simpson"]}, {"c": "Reggaetón y música urbana", "t": "titulo", "o": ["Mi Gente", "Despacito", "Taki Taki", "Felices los 4"]}, {"c": "Hits de los 2000", "t": "artista", "o": ["Beyoncé", "Rihanna", "Alicia Keys", "Shakira"]}, {"c": "Pop internacional", "t": "titulo", "o": ["Anti-Hero", "As It Was", "Levitating", "Flowers"]}]}, "rock": {"name": "Rock nacional argentino", "desc": "Clásicos del rock argentino, de los 70 a hoy", "Q": [{"c": "Años 70", "t": "artista", "o": ["León Gieco", "Litto Nebbia", "Víctor Heredia", "Piero"]}, {"c": "Años 70", "t": "banda", "o": ["Sui Generis", "Serú Girán", "Spinetta Jade", "Pescado Rabioso"]}, {"c": "Años 70", "t": "titulo", "o": ["Canción para mi muerte", "Rasguña las piedras", "Mientras miro las nuevas olas", "Eiti Leda"]}, {"c": "Años 80", "t": "banda", "o": ["Virus", "Los Abuelos de la Nada", "Soda Stereo", "Los Twist"]}, {"c": "Años 80", "t": "titulo", "o": ["Nada personal", "Persiana americana", "Prófugos", "Cuando pase el temblor"]}, {"c": "Años 80", "t": "banda", "o": ["Sumo", "Riff", "Virus", "Los Violadores"]}, {"c": "Años 80", "t": "artista", "o": ["Fito Páez", "Charly García", "Luis Alberto Spinetta", "Miguel Mateos"]}, {"c": "Años 80", "t": "titulo", "o": ["Juguetes perdidos", "Un pacman en el Savoy", "Ji ji ji", "Vencedores vencidos"]}, {"c": "Años 90", "t": "banda", "o": ["La Renga", "Divididos", "Attaque 77", "Los Piojos"]}, {"c": "Años 90", "t": "titulo", "o": ["Vasos vacíos", "Mal bicho", "Matador", "Siguiendo la luna"]}, {"c": "Años 90", "t": "banda", "o": ["Los Ratones Paranoicos", "Los Rodríguez", "Los Fabulosos Cadillacs", "Los Piojos"]}, {"c": "Años 90", "t": "artista", "o": ["Andrés Calamaro", "Fito Páez", "Gustavo Cerati", "Charly García"]}, {"c": "Años 90", "t": "titulo", "o": ["La muralla verde", "Tus viejas cartas", "Mariposas", "Lamento boliviano"]}, {"c": "Años 90", "t": "banda", "o": ["Los Cafres", "Los Pericos", "Los Auténticos Decadentes", "Enanitos Verdes"]}, {"c": "Años 90", "t": "artista", "o": ["Ariel Rot", "Coti", "Andrés Calamaro", "Fito Páez"]}, {"c": "Años 2000", "t": "banda", "o": ["La Renga", "Los Piojos", "Callejeros", "Divididos"]}, {"c": "Años 2000", "t": "titulo", "o": ["Putita", "El loco", "Yegua", "Irresponsables"]}, {"c": "Años 2000", "t": "artista", "o": ["Gustavo Cerati", "Andrés Calamaro", "Fito Páez", "Charly García"]}, {"c": "Años 2000", "t": "banda", "o": ["La Beriso", "Las Pastillas del Abuelo", "Ciro y los Persas", "Callejeros"]}, {"c": "Años 2010", "t": "banda", "o": ["Guasones", "Airbag", "El Bordo", "Las Pastillas del Abuelo"]}]}, "pop": {"name": "Pop desde el 2000", "desc": "Los hits pop del 2000 a hoy", "Q": [{"c": "Años 2000", "t": "artista", "o": ["Christina Aguilera", "Britney Spears", "Jessica Simpson", "Mandy Moore"]}, {"c": "Años 2000", "t": "artista", "o": ["Shakira", "Thalía", "Paulina Rubio", "Jennifer Lopez"]}, {"c": "Años 2000", "t": "titulo", "o": ["Diamonds", "Disturbia", "Umbrella", "Only Girl (In the World)"]}, {"c": "Años 2000", "t": "banda", "o": ["Keane", "Coldplay", "The Killers", "Snow Patrol"]}, {"c": "Años 2000", "t": "artista", "o": ["Katy Perry", "Lady Gaga", "Kesha", "Pink"]}, {"c": "Años 2000", "t": "titulo", "o": ["Halo", "Irreplaceable", "Single Ladies (Put a Ring on It)", "Crazy in Love"]}, {"c": "Años 2000", "t": "banda", "o": ["Maroon 5", "OneRepublic", "The Black Eyed Peas", "LMFAO"]}, {"c": "Años 2010", "t": "artista", "o": ["Amy Winehouse", "Adele", "Duffy", "Lana Del Rey"]}, {"c": "Años 2010", "t": "banda", "o": ["Maroon 5", "Imagine Dragons", "OneRepublic", "Train"]}, {"c": "Pop latino", "t": "grupo", "o": ["Sin Bandera", "Ha*Ash", "Jesse & Joy", "Río Roma"]}, {"c": "Pop latino", "t": "artista", "o": ["Ricky Martin", "Marc Anthony", "Chayanne", "Carlos Vives"]}, {"c": "Años 2010", "t": "titulo", "o": ["Get Lucky", "Happy", "Can't Stop the Feeling!", "Blurred Lines"]}, {"c": "Años 2010", "t": "banda", "o": ["Imagine Dragons", "OneRepublic", "Coldplay", "Maroon 5"]}, {"c": "Años 2010", "t": "artista", "o": ["Katy Perry", "Selena Gomez", "Taylor Swift", "Ariana Grande"]}, {"c": "Años 2010", "t": "titulo", "o": ["Treasure", "Uptown Funk", "24K Magic", "Locked Out of Heaven"]}, {"c": "Años 2010", "t": "titulo", "o": ["Perfect", "Thinking Out Loud", "Photograph", "Shape of You"]}, {"c": "Años 2020", "t": "titulo", "o": ["Starboy", "Save Your Tears", "Blinding Lights", "Can't Feel My Face"]}, {"c": "Años 2020", "t": "artista", "o": ["Olivia Rodrigo", "Billie Eilish", "Dua Lipa", "Lorde"]}, {"c": "Años 2020", "t": "titulo", "o": ["Watermelon Sugar", "Adore You", "As It Was", "Late Night Talking"]}, {"c": "Años 2020", "t": "titulo", "o": ["Please Please Please", "Espresso", "Good Luck, Babe!", "Houdini"]}]}, "urbano": {"name": "Reggaetón y urbano", "desc": "Reggaetón, trap y música urbana del 2000 a hoy", "Q": [{"c": "Años 2000", "t": "artista", "o": ["Don Omar", "Daddy Yankee", "Tego Calderón", "Ivy Queen"]}, {"c": "Años 2000", "t": "grupo", "o": ["Zion & Lennox", "Wisin & Yandel", "Plan B", "Alexis & Fido"]}, {"c": "Años 2000", "t": "grupo", "o": ["Plan B", "Wisin & Yandel", "Calle 13", "Héctor & Tito"]}, {"c": "Años 2010", "t": "artista", "o": ["Pitbull", "Don Omar", "Daddy Yankee", "Nicky Jam"]}, {"c": "Años 2010", "t": "artista", "o": ["J Balvin", "Nicky Jam", "Farruko", "Arcángel"]}, {"c": "Años 2010", "t": "titulo", "o": ["Échame la culpa", "Calma", "Despacito", "Chantaje"]}, {"c": "Años 2010", "t": "titulo", "o": ["Ginza", "Mi Gente", "Ay Vamos", "Safari"]}, {"c": "Años 2010", "t": "titulo", "o": ["Hawái", "Borró cassette", "Felices los 4", "El préstamo"]}, {"c": "Urbano argentino", "t": "artista", "o": ["Khea", "Ysy A", "Neo Pistea", "Duki"]}, {"c": "Urbano argentino", "t": "titulo", "o": ["Tal vez", "Adan y Eva", "Nena maldición", "Forever Alone"]}, {"c": "Años 2010", "t": "artista", "o": ["Prince Royce", "Luis Fonsi", "Pedro Capó", "Sebastián Yatra"]}, {"c": "Años 2010", "t": "titulo", "o": ["Dura", "Con Calma", "Limbo", "Rompe"]}, {"c": "Años 2010", "t": "titulo", "o": ["Bichota", "Provenza", "Tusa", "Ay, DiOs Mío!"]}, {"c": "Años 2020", "t": "titulo", "o": ["Safaera", "Dákiti", "Callaíta", "Tití Me Preguntó"]}, {"c": "Años 2020", "t": "titulo", "o": ["Chillax", "Krippy Kush", "Te Boté", "Pepas"]}, {"c": "Años 2020", "t": "artista", "o": ["Karol G", "Rosalía", "Tini", "Emilia"]}, {"c": "Urbano argentino", "t": "artista", "o": ["Duki", "Paulo Londra", "Quevedo", "Bad Bunny"]}, {"c": "Urbano argentino", "t": "titulo", "o": ["Miénteme", "Bar", "La Triple T", "Cupido"]}, {"c": "Urbano argentino", "t": "artista", "o": ["Karol G", "Shakira", "Thalía", "Becky G"]}, {"c": "Años 2020", "t": "artista", "o": ["Feid", "Rauw Alejandro", "Myke Towers", "Sech"]}]}};
+let Q=SETS.mix.Q;const setOf=st=>SETS[st&&st.set]||SETS.mix;
+const ASK={artista:"¿Quién canta este tema?",titulo:"¿Cómo se llama esta canción?",banda:"¿Qué banda toca este tema?",grupo:"¿Qué grupo o dúo canta este tema?"};
+const TL={artista:"Cantante / artista",titulo:"Título de la canción",banda:"Banda",grupo:"Grupo / dúo"};
+const N=20,DUR=20000,ONLINE=70000,LET="ABCD";
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const app=document.getElementById('app'),modal=document.getElementById('modal');
 const LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
@@ -204,7 +185,7 @@ function paintTimer(room){const el=document.getElementById('tm');if(!el)return;l
 function phase(room){if(room.status!=='question')return room.status;const t=now();return t<room.open_at?'pre':t<=room.end_at?'open':'over'}
 function errText(e){const m=String(e&&e.message||e||'');
   if(m.includes('NO_ROOM'))return'No encontramos esa sala. Revisá el código.';if(m.includes('FINISHED'))return'Esa partida ya terminó.';
-  if(m.includes('NO_NAME'))return'Escribí tu nombre.';if(m.includes('NOT_HOST'))return'Esta sala no es tuya.';return'No se pudo conectar. Revisá internet y probá de nuevo.'}
+  if(m.includes('NO_NAME'))return'Escribí tu nombre.';if(m.includes('NOT_HOST'))return'Esta sala no es tuya.';if(m.includes('NO_SET'))return'Ese set de canciones no existe.';return'No se pudo conectar. Revisá internet y probá de nuevo.'}
 
 /* ================= INICIO ================= */
 function home(msg){mode='home';stopAll();const hc=LS.get('hitHost');let hcode=null;try{hcode=hc&&JSON.parse(hc).code}catch(e){}
@@ -216,10 +197,11 @@ function home(msg){mode='home';stopAll();const hc=LS.get('hitHost');let hcode=nu
    <label class="lbl" for="jn">Tu nombre</label><input id="jn" maxlength="18" autocomplete="nickname" placeholder="Ej: Tía Marta" value="${esc(LS.get('hitName')||'')}">
    <div style="height:16px"></div><button class="big" type="submit">¡A jugar!</button><div class="err" id="je">${esc(msg||'')}</div></form>
   <div class="card"><h2 style="font-size:24px">Anfitrión</h2><p class="note">El anfitrión no juega: pasa la música en el parlante y controla el avance desde acá (ideal en la computadora).</p>
+   <p class="lbl" style="margin-top:8px">Elegí el set de canciones</p><div class="sets">${Object.entries(SETS).map(([k,v],i)=>`<button type="button" class="setb ${i===0?'on':''}" data-set="${k}"><b>${esc(v.name)}</b><span>${esc(v.desc)}</span></button>`).join('')}</div>
    <button class="big y" id="mk">Crear sala nueva</button>${hcode?`<div style="height:12px"></div><button class="big c" id="rs">Retomar sala ${esc(hcode)}</button>`:''}</div>
   <p class="sync" id="sync">${esc(syncInfo)}</p>`;
   document.getElementById('jf').onsubmit=e=>{e.preventDefault();join(document.getElementById('jc').value,document.getElementById('jn').value)};
-  document.getElementById('mk').onclick=createRoom;const rs=document.getElementById('rs');if(rs)rs.onclick=()=>{host=JSON.parse(hc);startHost()}}
+  let pick='mix';app.querySelectorAll('.setb').forEach(b=>b.onclick=()=>{pick=b.dataset.set;app.querySelectorAll('.setb').forEach(x=>x.classList.toggle('on',x===b))});document.getElementById('mk').onclick=()=>createRoom(pick);const rs=document.getElementById('rs');if(rs)rs.onclick=()=>{host=JSON.parse(hc);startHost()}}
 
 /* ================= JUGADOR ================= */
 async function join(code,name,token){const je=document.getElementById('je');const say=t=>{if(je)je.textContent=t};
@@ -233,7 +215,7 @@ async function join(code,name,token){const je=document.getElementById('je');cons
   startPlayer()}
 
 function startPlayer(){mode='player';stopAll();R=null;lastKey='';errMsg='';app.innerHTML='<p class="tag" style="margin-top:40px">Entrando a la sala…</p>';
-  watch(me.room,st=>{R=st;if(R.status==='finished')LS.del('hitMe');render()});
+  watch(me.room,st=>{R=st;Q=setOf(st).Q;if(R.status==='finished')LS.del('hitMe');render()});
   timers.push(setInterval(()=>rpc('heartbeat',{p_token:me.token}).catch(()=>{}),20000));
   timers.push(setInterval(tickP,100))}
 function tickP(){if(!R||mode!=='player')return;if(keyP()!==lastKey)render();else paintTimer(R)}
@@ -255,7 +237,7 @@ function render(){if(mode==='host')return renderHost();if(mode!=='player'||!R)re
   const q=R.q,Qd=Q[q],st=R.status,ph=phase(R),answered=(R.answered||[]).includes(myId()),mineP=pending&&pending.q===q?pending.c:null;
   let h=header(R);
   if(st==='lobby'){h+=`<div class="card center"><p class="note">Sala</p><div class="code">${esc(R.code)}</div>
-    <h2 style="font-size:26px;margin:14px 0 6px">¡Estás adentro!</h2><p class="note">Esperá a que el anfitrión arranque la partida.</p></div>
+    <p class="pill t" style="display:inline-block;margin-top:12px">${esc(setOf(R).name)}</p><h2 style="font-size:26px;margin:14px 0 6px">¡Estás adentro!</h2><p class="note">Esperá a que el anfitrión arranque la partida.</p></div>
     <div class="card"><h3 style="font-size:18px;margin-bottom:10px">Conectados (${Object.keys(R.roster||{}).length})</h3>${roster(R)}</div>`}
   else if(st==='ready'){h+=`<div class="pills"><span class="pill">${esc(Qd.c)}</span><span class="pill t">${TL[Qd.t]}</span></div>
     <div class="card center" style="padding:34px 18px"><p class="note">Se viene la</p><div class="huge">${q+1}</div><h2 style="font-size:22px;margin-top:10px">Atentos a la música…</h2><p class="note">La pregunta aparece cuando el anfitrión la largue.</p></div>
@@ -285,11 +267,11 @@ function render(){if(mode==='host')return renderHost();if(mode!=='player'||!R)re
   if(st!=='question')errMsg=''}
 
 /* ================= ANFITRIÓN ================= */
-async function createRoom(){const b=document.getElementById('mk');if(b)b.disabled=true;
-  try{host=await rpc('create_room')}catch(e){if(b)b.disabled=false;return home(errText(e))}
+async function createRoom(set){set=set||(R&&R.set)||'mix';const b=document.getElementById('mk');if(b)b.disabled=true;
+  try{host=await rpc('create_room',{p_set:set})}catch(e){if(b)b.disabled=false;return home(errText(e))}
   LS.set('hitHost',JSON.stringify(host));startHost()}
 function startHost(){mode='host';stopAll();R=null;song=null;lastKey='';errMsg='';app.innerHTML='<p class="tag" style="margin-top:40px">Abriendo la consola del anfitrión…</p>';
-  watch(host.code,st=>{const qChanged=!R||R.q!==st.q;R=st;if(R.status==='finished')LS.del('hitHost');if(qChanged&&R.q>=0)loadSong();renderHost()});
+  watch(host.code,st=>{const qChanged=!R||R.q!==st.q;R=st;Q=setOf(st).Q;if(R.status==='finished')LS.del('hitHost');if(qChanged&&R.q>=0)loadSong();renderHost()});
   timers.push(setInterval(tickH,200))}
 async function loadSong(){try{song=await rpc('host_info',{p_code:host.code,p_token:host.host_token});renderHost()}catch(e){errMsg=errText(e);renderHost()}}
 const online=()=>Object.entries(R.roster||{}).filter(([,r])=>isOn(r)).map(([id])=>id);
@@ -299,7 +281,7 @@ function keyH(){return [R.status,R.q,phase(R),canReveal()?1:0,hideSong?1:0,errMs
 async function act(a){if(busy)return;busy=true;renderHost();
   for(let k=0;k<3;k++){try{const r=await rpc('host_action',{p_code:host.code,p_token:host.host_token,p_action:a});errMsg=r&&r.ok===false&&r.why==='wait'?'Todavía hay jugadores sin responder y queda tiempo.':'';break}
     catch(e){errMsg=errText(e);await sleep(400)}}
-  busy=false;const {data}=await sb.from('room_state').select('state').eq('code',host.code).maybeSingle();if(data){const qc=!R||R.q!==data.state.q;R=data.state;if(qc&&R.q>=0)loadSong()}renderHost()}
+  busy=false;const {data}=await sb.from('room_state').select('state').eq('code',host.code).maybeSingle();if(data){const qc=!R||R.q!==data.state.q;R=data.state;Q=setOf(R).Q;if(qc&&R.q>=0)loadSong()}renderHost()}
 function confirmEnd(){modal.innerHTML=`<div class="modal"><div class="card"><h2 style="font-size:22px">¿Terminar la partida?</h2><p>Se muestra el podio con los puntos que hay hasta ahora. No se puede deshacer.</p><div class="row2"><button class="ghost" id="no">Seguir jugando</button><button class="big" id="si">Terminar</button></div></div></div>`;
   document.getElementById('no').onclick=()=>modal.innerHTML='';document.getElementById('si').onclick=()=>{modal.innerHTML='';act('finish')}}
 function renderHost(){if(mode!=='host'||!R)return;lastKey=keyH();const st=R.status,q=R.q,Qd=Q[q],ph=phase(R),k=song&&song.q===q?song:null;
@@ -307,7 +289,7 @@ function renderHost(){if(mode!=='host'||!R)return;lastKey=keyH();const st=R.stat
   let h=`<div class="bar"><span>Anfitrión · Sala <b>${esc(R.code)}</b></span><span>${q>=0?`Canción <b>${q+1}</b>/${N}`:''}</span></div>`;
   if(st==='finished'){h+=finalView(R)+`<button class="big y" id="nw">Crear sala nueva</button>`;const ck=R.code+':end';if(celebrated!==ck){celebrated=ck;setTimeout(()=>confetti(260),200)}}
   else{
-    if(st==='lobby')h+=`<div class="card center"><p class="note">Código de la sala</p><div class="code">${esc(R.code)}</div>
+    if(st==='lobby')h+=`<div class="card center"><p class="note">Código de la sala</p><div class="code">${esc(R.code)}</div><p class="pill t" style="display:inline-block;margin-top:10px">${esc(setOf(R).name)}</p>
       <p style="margin:12px 0 4px">Cada jugador abre <b>este mismo enlace</b> en su celular, escribe el código y su nombre.</p>
       <div class="row2" style="margin-top:10px"><button class="ghost" id="cp">Copiar enlace</button><button class="ghost" id="cc">Copiar código</button></div></div>`;
     if(q>=0){h+=`<div class="pills"><span class="pill">${esc(Qd.c)}</span><span class="pill t">${TL[Qd.t]}</span></div>
@@ -329,7 +311,7 @@ function renderHost(){if(mode!=='host'||!R)return;lastKey=keyH();const st=R.stat
   app.innerHTML=h;paintTimer(R);
   const on=(id,f)=>{const e=document.getElementById(id);if(e)e.onclick=f};
   on('b-start',()=>act('start'));on('b-ask',()=>act('ask'));on('b-reveal',()=>act('reveal'));on('b-pause',()=>act('pause'));on('b-resume',()=>act('resume'));on('b-next',()=>act('next'));on('b-end',confirmEnd);
-  on('hs',()=>{hideSong=!hideSong;renderHost()});on('nw',()=>{stopAll();createRoom()});
+  on('hs',()=>{hideSong=!hideSong;renderHost()});on('nw',()=>{const st=R&&R.set;stopAll();createRoom(st)});
   const link=location.origin+location.pathname+'#'+R.code;
   on('cp',async()=>{try{await navigator.clipboard.writeText(link);document.getElementById('cp').textContent='¡Copiado!'}catch(e){document.getElementById('cp').textContent=link}});
   on('cc',async()=>{try{await navigator.clipboard.writeText(R.code);document.getElementById('cc').textContent='¡Copiado!'}catch(e){}})}
